@@ -1,0 +1,162 @@
+{
+  "forms": {
+    "8ef99a12-6a40-4ed3-92f2-f86688e1d4a3": {
+      "id": "8ef99a12-6a40-4ed3-92f2-f86688e1d4a3",
+      "title": "نموذج جديد",
+      "desc": "",
+      "language": "ar",
+      "fields": [
+        {
+          "id": "f8x7y26wd",
+          "type": "text",
+          "label": "dfghj",
+          "placeholder": "vbnm,",
+          "hint": "ghjklkj",
+          "required": true,
+          "options": [],
+          "conditions": [],
+          "minLength": "",
+          "maxLength": "",
+          "min": "",
+          "max": "",
+          "maxRating": 5,
+          "accept": "",
+          "dividerLabel": ""
+        },
+        {
+          "id": "fb5c6hlb8",
+          "type": "checkbox",
+          "label": "مربعات الاختيار",
+          "placeholder": "",
+          "hint": "",
+          "required": false,
+          "options": [
+            "الخيار 1",
+            "الخيار 2",
+            "الخيار 3",
+            "الخيار 4",
+            "الخيار 5"
+          ],
+          "conditions": [],
+          "minLength": "",
+          "maxLength": "",
+          "min": "",
+          "max": "",
+          "maxRating": 5,
+          "accept": "",
+          "dividerLabel": ""
+        },
+        {
+          "id": "fh8xjn3y6",
+          "type": "radio",
+          "label": "اختيار واحد",
+          "placeholder": "",
+          "hint": "",
+          "required": true,
+          "options": [
+            "الخيار الأول",
+            "الخيار الثاني",
+            "الخيار 3",
+            "الخيار 4"
+          ],
+          "conditions": [],
+          "minLength": "",
+          "maxLength": "",
+          "min": "",
+          "max": "",
+          "maxRating": 5,
+          "accept": "",
+          "dividerLabel": ""
+        },
+        {
+          "id": "fah4gcoer",
+          "type": "number",
+          "label": "رقم",
+          "placeholder": "",
+          "hint": "",
+          "required": true,
+          "options": [],
+          "conditions": [
+            {
+              "sourceId": "frjvq1u0f",
+              "operator": "eq",
+              "value": "الخيار 3"
+            }
+          ],
+          "minLength": "",
+          "maxLength": "",
+          "min": "",
+          "max": "",
+          "maxRating": 5,
+          "accept": "",
+          "dividerLabel": ""
+        },
+        {
+          "id": "frjvq1u0f",
+          "type": "select",
+          "label": "قائمة الخيارات",
+          "placeholder": "",
+          "hint": "",
+          "required": true,
+          "options": [
+            "الخيار الأول",
+            "الخيار الثاني",
+            "الخيار 3",
+            "الخيار 4",
+            "الخيار 5",
+            "الخيار 6",
+            "الخيار 7"
+          ],
+          "conditions": [],
+          "minLength": "",
+          "maxLength": "",
+          "min": "",
+          "max": "",
+          "maxRating": 5,
+          "accept": "",
+          "dividerLabel": ""
+        },
+        {
+          "id": "ft2t3ttje",
+          "type": "date",
+          "label": "التاريخ",
+          "placeholder": "",
+          "hint": "",
+          "required": false,
+          "options": [],
+          "conditions": [],
+          "minLength": "",
+          "maxLength": "",
+          "min": "",
+          "max": "",
+          "maxRating": 5,
+          "accept": "",
+          "dividerLabel": ""
+        },
+        {
+          "id": "f561unqn0",
+          "type": "divider",
+          "label": "قسم",
+          "placeholder": "",
+          "hint": "",
+          "required": false,
+          "options": [],
+          "conditions": [],
+          "minLength": "",
+          "maxLength": "",
+          "min": "",
+          "max": "",
+          "maxRating": 5,
+          "accept": "",
+          "dividerLabel": "sdfghjk"
+        }
+      ],
+      "conditions": [],
+      "googleSheetUrl": "",
+      "published": false,
+      "expiresAt": null,
+      "createdAt": 1771875984852,
+      "updatedAt": 1771876895176
+    }
+  }
+}

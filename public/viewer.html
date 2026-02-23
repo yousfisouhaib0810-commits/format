@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="vHtml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+  <style>
+    /* Viewer specific overrides */
+    body { background: #f3f4f6; }
+    .viewer-wrap { max-width: 680px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+    .viewer-card { background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 2.5rem; border: 1px solid #e5e7eb; }
+    .viewer-title { font-size: 1.6rem; font-weight: 700; color: #111827; }
+    .viewer-desc  { font-size: .9rem; color: #9ca3af; margin-top: .3rem; margin-bottom: 1.75rem; }
+    .expiry-bar   { font-size: .8rem; color: #6b7280; margin-bottom: 1.5rem; }
+    .expiry-bar i { color: #d97706; }
+    .loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50vh; gap: 1rem; color: #9ca3af; }
+    .spinner { width: 36px; height: 36px; border: 3px solid #e5e7eb; border-top-color: #2563eb; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .success-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50vh; text-align: center; gap: .75rem; }
+    .success-wrap .s-icon { font-size: 3.5rem; color: #16a34a; }
+    .success-wrap h2 { font-size: 1.5rem; font-weight: 700; }
+    .success-wrap p  { color: #6b7280; }
+    .submit-row { text-align: center; margin-top: 2rem; }
+    .submit-btn { padding: .75rem 3rem; font-size: 1rem; }
+    .required-mark { color: #dc2626; margin-inline-start: 2px; }
+    /* field groups */
+    .vfg { margin-bottom: 1.3rem; }
+    .vfg label { display: block; font-weight: 600; font-size: .9rem; color: #111827; margin-bottom: .4rem; }
+    .vfg .hint { font-size: .76rem; color: #9ca3af; margin-top: .3rem; }
+    .vf-input { width:100%; padding:.6rem .85rem; border-radius:8px; border:1.5px solid #d1d5db; font-family:inherit; font-size:.9rem; color:#111827; background:#fff; outline:none; transition:.18s; }
+    .vf-input:focus { border-color:#2563eb; box-shadow:0 0 0 3px #dbeafe; }
+    textarea.vf-input { min-height:90px; resize:vertical; }
+    .vf-radio-group, .vf-check-group { display:flex; flex-direction:column; gap:.4rem; }
+    .vf-option { display:flex; align-items:center; gap:.55rem; padding:.55rem .85rem; border-radius:8px; border:1.5px solid #d1d5db; cursor:pointer; font-size:.9rem; transition:.18s; }
+    .vf-option:hover { border-color:#93c5fd; background:#eff6ff; }
+    .vf-option input { accent-color:#2563eb; width:15px; height:15px; }
+    .vf-stars { display:flex; gap:.3rem; }
+    .vf-star { background:none; border:none; font-size:1.7rem; cursor:pointer; color:#d1d5db; transition:.18s; line-height:1; }
+    .vf-star.on { color:#f59e0b; }
+    .vf-divider { border:none; border-top:1px solid #e5e7eb; margin:.4rem 0; }
+    .vf-divider-label { text-align:center; font-size:.83rem; color:#9ca3af; position:relative; }
+    .vf-divider-label::before { content:''; position:absolute; top:50%; left:0; right:0; height:1px; background:#e5e7eb; }
+    .vf-divider-label span { position:relative; background:#fff; padding:0 1rem; }
+    .err-highlight { border-color:#dc2626 !important; }
+    @media (max-width:600px) { .viewer-wrap { padding:1rem .75rem; } .viewer-card { padding:1.5rem 1.2rem; } .viewer-title { font-size:1.3rem; } }
+  </style>
+</head>
+<body>
+  <div class="viewer-wrap">
+    <div id="loadingEl" class="loading-wrap">
+      <div class="spinner"></div>
+      <p>Loading…</p>
+    </div>
+    <div id="formWrap" class="hidden">
+      <div class="viewer-card">
+        <h1 class="viewer-title" id="vTitle"></h1>
+        <p class="viewer-desc" id="vDesc"></p>
+        <div class="expiry-bar" id="vExpiry"></div>
+        <form id="vForm" novalidate></form>
+        <div class="submit-row">
+          <button class="btn btn-primary submit-btn" id="vSubmitBtn" type="button" onclick="Viewer.submit()">
+            إرسال
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="successWrap" class="success-wrap hidden">
+      <div class="s-icon"><i class="fa fa-check-circle"></i></div>
+      <h2 id="vThankYou">شكراً لك!</h2>
+      <p id="vThankYouSub">تم تسجيل إجابتك بنجاح.</p>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    let _form = null;
+
+    const LABELS = {
+      ar:{ submit:'إرسال', thanks:'شكراً لك!', thanksSub:'تم تسجيل إجابتك بنجاح.', expires:'تنتهي صلاحيته في:', required:'هذا الحقل مطلوب.' },
+      fr:{ submit:'Soumettre', thanks:'Merci !', thanksSub:'Votre réponse a été enregistrée.', expires:'Expire le :', required:'Ce champ est obligatoire.' },
+      en:{ submit:'Submit', thanks:'Thank you!', thanksSub:'Your response has been recorded.', expires:'Expires on:', required:'This field is required.' },
+    };
+    function L(k){ return (LABELS[_form?.language]||LABELS.en)[k]||k; }
+
+    function applyConditions() {
+      if (!_form) return;
+      _form.fields.forEach(f => {
+        if (!f.conditions||!f.conditions.length) return;
+        const el = document.getElementById('vfg_'+f.id);
+        if (!el) return;
+        const show = f.conditions.every(c => {
+          if (!c.sourceId) return true;
+          let val='';
+          const src = document.getElementById('vf_'+c.sourceId);
+          if (src) { val=src.value; }
+          else {
+            const ch = document.querySelectorAll(`[name="vf_${c.sourceId}"]:checked`);
+            val = Array.from(ch).map(x=>x.value).join(',');
+          }
+          if (c.operator==='eq') return val===c.value;
+          if (c.operator==='neq') return val!==c.value;
+          if (c.operator==='contains') return val.includes(c.value);
+          return true;
+        });
+        el.style.display = show ? '' : 'none';
+      });
+    }
+
+    function renderForm(form) {
+      _form = form;
+      const lang = form.language||'ar';
+      const lbl = LABELS[lang]||LABELS.ar;
+      document.documentElement.setAttribute('lang', lang);
+      document.documentElement.setAttribute('dir', lang==='ar'?'rtl':'ltr');
+      document.title = form.title;
+      $('vTitle').textContent = form.title;
+      $('vDesc').textContent = form.desc||'';
+      $('vDesc').style.display = form.desc ? '' : 'none';
+      $('vSubmitBtn').textContent = lbl.submit;
+      $('vThankYou').textContent = lbl.thanks;
+      $('vThankYouSub').textContent = lbl.thanksSub;
+      if (form.expiresAt) {
+        const d = new Date(form.expiresAt).toLocaleString(lang==='ar'?'ar-SA':lang==='fr'?'fr-FR':'en-US');
+        $('vExpiry').innerHTML = `<i class="fa fa-clock"></i> ${lbl.expires} ${d}`;
+      }
+      const fform = $('vForm');
+      fform.innerHTML='';
+      form.fields.forEach(f => {
+        if (f.type==='divider') {
+          const d=document.createElement('div');
+          d.innerHTML = f.dividerLabel
+            ? `<div class="vf-divider-label"><span>${esc(f.dividerLabel)}</span></div>`
+            : `<hr class="vf-divider"/>`;
+          fform.appendChild(d); return;
+        }
+        const cAttr = f.conditions&&f.conditions.length ? `data-cond='${JSON.stringify(f.conditions)}'`:'';
+        const fg = document.createElement('div');
+        fg.className='vfg'; fg.id='vfg_'+f.id;
+        if (f.conditions&&f.conditions.length) fg.style.display='none';
+        fg.setAttribute('data-cond-raw', JSON.stringify(f.conditions||[]));
+        let inner=`<label>${esc(f.label)}${f.required?'<span class="required-mark">*</span>':''}</label>`;
+        switch(f.type){
+          case 'text':case 'email':case 'tel':case 'number':case 'date':
+            inner+=`<input type="${f.type}" id="vf_${f.id}" name="vf_${f.id}" class="vf-input"
+              placeholder="${esc(f.placeholder||'')}"
+              ${f.required?'required':''} ${f.min?`min="${f.min}"`:''}
+              ${f.max?`max="${f.max}"`:''}
+              ${f.minLength?`minlength="${f.minLength}"`:''}
+              ${f.maxLength?`maxlength="${f.maxLength}"`:''} />
+              `; break;
+          case 'textarea':
+            inner+=`<textarea id="vf_${f.id}" name="vf_${f.id}" class="vf-input"
+              placeholder="${esc(f.placeholder||'')}"
+              ${f.required?'required':''}></textarea>`; break;
+          case 'select':
+            inner+=`<select id="vf_${f.id}" name="vf_${f.id}" class="vf-input" ${f.required?'required':''}>
+              <option value="">${lang==='ar'?'اختر...':lang==='fr'?'Choisir...':'Choose...'}</option>
+              ${(f.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}
+            </select>`; break;
+          case 'radio':
+            inner+=`<div class="vf-radio-group">${(f.options||[]).map(o=>`
+              <label class="vf-option">
+                <input type="radio" name="vf_${f.id}" value="${esc(o)}" onchange="VR.cond()" ${f.required?'required':''} />
+                ${esc(o)}
+              </label>`).join('')}</div>`; break;
+          case 'checkbox':
+            inner+=`<div class="vf-check-group">${(f.options||[]).map(o=>`
+              <label class="vf-option">
+                <input type="checkbox" name="vf_${f.id}" value="${esc(o)}" onchange="VR.cond()" />
+                ${esc(o)}
+              </label>`).join('')}</div>`; break;
+          case 'file':
+            inner+=`<input type="file" id="vf_${f.id}" class="vf-input" ${f.accept?`accept="${esc(f.accept)}"`:''}
+              ${f.required?'required':''} />`; break;
+          case 'rating':
+            inner+=`<div class="vf-stars">${Array.from({length:f.maxRating||5},(_,i)=>`
+              <button type="button" class="vf-star" data-v="${i+1}" onclick="VR.rate(this,'${f.id}')">★</button>`).join('')}
+              <input type="hidden" id="vfr_${f.id}" name="vf_${f.id}" ${f.required?'required':''} /></div>`; break;
+        }
+        if (f.hint) inner+=`<div class="hint">${esc(f.hint)}</div>`;
+        fg.innerHTML=inner; fform.appendChild(fg);
+      });
+      // attach change listeners
+      fform.querySelectorAll('input,select,textarea').forEach(el=>{
+        el.addEventListener('change', applyConditions);
+        el.addEventListener('input',  applyConditions);
+      });
+      applyConditions();
+      // Init flatpickr on all date fields (fast popup calendar)
+      if (window.flatpickr) {
+        fform.querySelectorAll('.vf-date-fp').forEach(el => {
+          flatpickr(el, {
+            dateFormat: 'Y-m-d',
+            allowInput: false,
+            disableMobile: true,
+            locale: lang === 'ar' ? window._fpAr || {} : {},
+          });
+        });
+      }
+      $('loadingEl').classList.add('hidden');
+      $('formWrap').classList.remove('hidden');
+    }
+
+    window.VR = {
+      cond: applyConditions,
+      rate(btn, fid){
+        const v=+btn.dataset.v;
+        btn.closest('.vf-stars').querySelectorAll('.vf-star').forEach((s,i)=>s.classList.toggle('on',i<v));
+        const h=document.getElementById('vfr_'+fid); if(h) h.value=v;
+        applyConditions();
+      }
+    };
+
+    window.Viewer = {
+      async submit(){
+        if (!_form) return;
+        const lbl = LABELS[_form.language]||LABELS.ar;
+        const fform = $('vForm');
+        let valid=true;
+        _form.fields.forEach(f=>{
+          if (!f.required) return;
+          const fg=document.getElementById('vfg_'+f.id);
+          if (!fg||fg.style.display==='none') return;
+          let val='';
+          if (f.type==='radio'||f.type==='checkbox'){
+            val=fform.querySelectorAll(`[name="vf_${f.id}"]:checked`).length>0?'ok':'';
+          } else if (f.type==='rating'){
+            val=(document.getElementById('vfr_'+f.id)||{}).value||'';
+          } else {
+            const el=fform.querySelector(`[name="vf_${f.id}"]`);
+            val=el?el.value.trim():'';
+          }
+          if (!val){
+            valid=false;
+            const inp=fform.querySelector(`[name="vf_${f.id}"]`)||fform.querySelector(`#vf_${f.id}`);
+            if(inp){inp.classList.add('err-highlight');setTimeout(()=>inp.classList.remove('err-highlight'),2000);}
+          }
+        });
+        if (!valid) return;
+
+        const payload={formId:_form.id,formTitle:_form.title,responses:{}};
+        _form.fields.forEach(f=>{
+          if(f.type==='divider') return;
+          const fg=document.getElementById('vfg_'+f.id);
+          if(!fg||fg.style.display==='none') return;
+          if(f.type==='radio'){
+            const c=fform.querySelector(`[name="vf_${f.id}"]:checked`);
+            payload.responses[f.label]=c?c.value:'';
+          } else if(f.type==='checkbox'){
+            const ch=fform.querySelectorAll(`[name="vf_${f.id}"]:checked`);
+            payload.responses[f.label]=Array.from(ch).map(x=>x.value).join(', ');
+          } else if(f.type==='rating'){
+            payload.responses[f.label]=(document.getElementById('vfr_'+f.id)||{}).value||'';
+          } else if(f.type==='file'){
+            payload.responses[f.label]='[file]';
+          } else {
+            const el=fform.querySelector(`[name="vf_${f.id}"], #vf_${f.id}`);
+            payload.responses[f.label]=el?el.value:'';
+          }
+        });
+
+        const btn=$('vSubmitBtn');
+        btn.disabled=true;
+        btn.innerHTML='<i class="fa fa-spinner fa-spin"></i>';
+
+        try {
+          const r = await fetch(`/api/submit/${_form._id || _form.id}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ responses: payload.responses }),
+          });
+          const d = await r.json();
+          if (!r.ok) {
+            btn.disabled = false;
+            btn.textContent = L('submit');
+            alert(d.error || 'حدث خطأ أثناء الإرسال. يرجى المحاولة مجدداً.');
+            return;
+          }
+        } catch(e) {
+          btn.disabled = false;
+          btn.textContent = L('submit');
+          alert('تعذّر الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت.');
+          return;
+        }
+
+        $('formWrap').classList.add('hidden');
+        $('successWrap').classList.remove('hidden');
+      }
+    };
+
+    async function init(){
+      const id=location.pathname.split('/f/')[1];
+      if(!id){$('loadingEl').innerHTML='<p>Invalid URL</p>';return;}
+      try{
+        const r=await fetch(`/api/forms/${id}`);
+        if(!r.ok){$('loadingEl').innerHTML='<p style="color:#dc2626">Form not found or expired.</p>';return;}
+        renderForm(await r.json());
+      }catch(e){$('loadingEl').innerHTML='<p style="color:#dc2626">Failed to load form.</p>';}
+    }
+    init();
+  })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ar.js"></script>
+  <script>if(window.flatpickr&&flatpickr.l10ns&&flatpickr.l10ns.ar)window._fpAr=flatpickr.l10ns.ar;</script>
+</body>
+</html>

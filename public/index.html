@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormCraft – منشئ النماذج</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       DASHBOARD PAGE
+  ═══════════════════════════════════════ -->
+  <div id="dashboardPage" class="page active">
+    <div class="dashboard-header">
+      <h1 class="dashboard-title" id="dashTitle">نماذجي</h1>
+      <button class="btn btn-primary" onclick="App.openLangModal()">
+        <i class="fa fa-plus"></i>
+        <span id="btnCreateLabel">إنشاء نموذج جديد</span>
+      </button>
+    </div>
+
+    <div class="dashboard-body">
+      <div id="formsGrid" class="forms-grid hidden"></div>
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon"><i class="fa fa-file-alt"></i></div>
+        <p id="emptyMsg">لا توجد نماذج حتى الآن</p>
+        <button class="btn btn-outline" onclick="App.openLangModal()" id="btnStartEmpty">ابدأ بإنشاء نموذج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       BUILDER PAGE
+  ═══════════════════════════════════════ -->
+  <div id="builderPage" class="page">
+    <!-- Top Navbar -->
+    <div class="builder-nav">
+      <div class="nav-left">
+        <button class="nav-back-btn" onclick="App.backToDashboard()">
+          <i class="fa fa-arrow-left"></i>
+        </button>
+        <h2 class="nav-form-title" id="navFormTitle">نموذج جديد</h2>
+      </div>
+      <div class="nav-right">
+        <button class="btn btn-ghost" onclick="App.openSheetsModal()">
+          <i class="fa fa-table"></i>
+          <span id="labelConnectSheets">ربط بـ Sheets</span>
+        </button>
+        <button class="btn btn-ghost" onclick="App.previewForm()">
+          <i class="fa fa-eye"></i>
+          <span id="labelPreview">معاينة النموذج</span>
+        </button>
+        <button class="btn btn-save" onclick="App.saveForm()">
+          <i class="fa fa-save"></i>
+          <span id="labelSave">حفظ</span>
+        </button>
+        <button class="btn btn-publish" onclick="App.openPublishModal()">
+          <i class="fa fa-upload"></i>
+          <span id="labelPublish">نشر النموذج</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Builder 3-column body -->
+    <div class="builder-body">
+      <!-- Col 1: Field types -->
+      <div class="fields-panel">
+        <div class="fields-panel-title" id="labelAddField">إضافة حقل</div>
+        <div class="field-type-list">
+          <div class="field-type-item" onclick="App.addField('text')">
+            <span class="fti-icon">T</span>
+            <span class="fti-label" data-key="typeText">نص قصير</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('textarea')">
+            <span class="fti-icon" style="font-size:.65rem;line-height:1">¶</span>
+            <span class="fti-label" data-key="typeTextarea">نص طويل</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('number')">
+            <span class="fti-icon">#</span>
+            <span class="fti-label" data-key="typeNumber">رقم</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('email')">
+            <span class="fti-icon">@</span>
+            <span class="fti-label" data-key="typeEmail">بريد</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('tel')">
+            <span class="fti-icon"><i class="fa fa-phone" style="font-size:.65rem"></i></span>
+            <span class="fti-label" data-key="typeTel">هاتف</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('date')">
+            <span class="fti-icon"><i class="fa fa-calendar-alt" style="font-size:.65rem"></i></span>
+            <span class="fti-label" data-key="typeDate">تاريخ</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('select')">
+            <span class="fti-icon"><i class="fa fa-angle-down" style="font-size:.75rem"></i></span>
+            <span class="fti-label" data-key="typeSelect">قائمة</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('radio')">
+            <span class="fti-icon"><i class="fa fa-dot-circle" style="font-size:.65rem"></i></span>
+            <span class="fti-label" data-key="typeRadio">راديو</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('checkbox')">
+            <span class="fti-icon"><i class="fa fa-check-square" style="font-size:.65rem"></i></span>
+            <span class="fti-label" data-key="typeCheckbox">مربعات</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('file')">
+            <span class="fti-icon"><i class="fa fa-upload" style="font-size:.65rem"></i></span>
+            <span class="fti-label" data-key="typeFile">ملف</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('rating')">
+            <span class="fti-icon"><i class="fa fa-star" style="font-size:.65rem"></i></span>
+            <span class="fti-label" data-key="typeRating">تقييم</span>
+          </div>
+          <div class="field-type-item" onclick="App.addField('divider')">
+            <span class="fti-icon">—</span>
+            <span class="fti-label" data-key="typeDivider">فاصل</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Col 2: Canvas -->
+      <div class="canvas-col">
+        <div class="canvas-card">
+          <div class="canvas-form-header">
+            <h2 class="canvas-form-title"
+              id="canvasTitle"
+              contenteditable="true"
+              spellcheck="false"
+              onblur="App.onTitleBlur(this.textContent.trim())">نموذج جديد</h2>
+            <p class="canvas-form-desc"
+              id="canvasDesc"
+              contenteditable="true"
+              spellcheck="false"></p>
+          </div>
+          <div id="canvasFields" class="canvas-fields">
+            <div id="emptyCanvas" class="empty-canvas-hint">
+              <span id="emptyCanvasMsg">اضغط على نوع الحقل في القائمة لإضافته</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Col 3: Field properties -->
+      <div class="props-panel" id="propsPanel">
+        <div class="props-placeholder" id="propsPlaceholder">
+          <i class="fa fa-hand-pointer"></i>
+          <span id="propsPlaceholderMsg">اضغط على حقل لتعديله</span>
+        </div>
+        <div class="props-form hidden" id="propsForm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════  MODALS  ═══════ -->
+
+  <!-- Language modal -->
+  <div class="modal-overlay hidden" id="langModal">
+    <div class="modal-card lang-card">
+      <h3 class="modal-title" id="langModalTitle">اختر لغة النموذج</h3>
+      <div class="lang-list">
+        <div class="lang-item" onclick="App.selectLang('ar')">
+          <span class="lang-code">AR</span>
+          <span class="lang-text">العربية</span>
+        </div>
+        <div class="lang-item" onclick="App.selectLang('fr')">
+          <span class="lang-code">FR</span>
+          <span class="lang-text">Français</span>
+        </div>
+        <div class="lang-item" onclick="App.selectLang('en')">
+          <span class="lang-code">EN</span>
+          <span class="lang-text">English</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost modal-cancel-btn" onclick="App.closeLangModal()" id="btnCancelLang">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- Google Sheets modal -->
+  <div class="modal-overlay hidden" id="sheetsModal">
+    <div class="modal-card" style="max-width:500px">
+      <div class="modal-head">
+        <h3 class="modal-title"><i class="fa fa-table" style="color:#22a35a;margin-inline-end:.4em"></i><span id="sheetsModalTitle">ربط بـ Google Sheets</span></h3>
+        <button class="icon-btn" onclick="App.closeSheetsModal()"><i class="fa fa-times"></i></button>
+      </div>
+
+      <!-- Step 1: Connect Google account -->
+      <div style="margin-bottom:1.1rem">
+        <div style="font-weight:700;font-size:.88rem;color:#374151;margin-bottom:.5rem">
+          <span style="background:#2563eb;color:#fff;border-radius:50%;width:1.3rem;height:1.3rem;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;margin-inline-end:.45rem">1</span>
+          سجّل دخول بحساب Google
+        </div>
+        <!-- Not connected state -->
+        <div id="oauthNotConnected">
+          <button class="btn btn-primary" style="display:flex;align-items:center;gap:.5rem;font-size:.9rem" onclick="App.connectGoogle()">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:18px;height:18px;" />
+            سجّل دخول بـ Google
+          </button>
+          <p style="font-size:.78rem;color:#9ca3af;margin-top:.4rem">اضغط الزر أعلاه وستظهر نافذة Google من Google — اختر حسابك وامنح الصلاحية.</p>
+        </div>
+        <!-- Connected state -->
+        <div id="oauthConnected" class="hidden">
+          <div style="display:flex;align-items:center;gap:.5rem;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:8px;padding:.6rem .9rem">
+            <i class="fa fa-circle-check" style="color:#16a34a"></i>
+            <span style="font-size:.88rem;font-weight:600;color:#15803d">تم ربط حساب Google بنجاح</span>
+            <button onclick="App.disconnectGoogle()" style="margin-inline-start:auto;background:none;border:none;color:#9ca3af;cursor:pointer;font-size:.78rem">تغيير</button>
+          </div>
+        </div>
+        <div id="oauthLoading" class="hidden" style="font-size:.85rem;color:#6b7280;padding:.5rem 0">
+          <i class="fa fa-spinner fa-spin"></i> جارٍ التحقق...
+        </div>
+      </div>
+
+      <!-- Step 2: Paste sheet URL -->
+      <div id="sheetUrlSection" class="hidden">
+        <div style="font-weight:700;font-size:.88rem;color:#374151;margin-bottom:.5rem">
+          <span style="background:#2563eb;color:#fff;border-radius:50%;width:1.3rem;height:1.3rem;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;margin-inline-end:.45rem">2</span>
+          الصق رابط Google Sheet الخاص بك
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <input type="url" id="sheetsUrlInput" class="text-input" style="flex:1"
+            placeholder="https://docs.google.com/spreadsheets/d/..." />
+          <button class="btn btn-ghost" style="white-space:nowrap" onclick="App.verifySheet()">
+            <i class="fa fa-check"></i> تحقق
+          </button>
+        </div>
+        <div id="sheetVerifyStatus" style="font-size:.8rem;margin-top:.35rem"></div>
+        <p id="sheetsDesc" style="font-size:.78rem;color:#9ca3af;margin-top:.3rem">الرابط العادي لجدول Google Sheets — البيانات ستدخل تلقائياً عند كل إرسال.</p>
+      </div>
+
+      <div class="modal-actions" style="margin-top:1.1rem">
+        <button class="btn btn-ghost" onclick="App.closeSheetsModal()" id="btnCancelSheets">إلغاء</button>
+        <button class="btn btn-primary" onclick="App.saveSheets()" id="btnSaveSheets">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Publish modal -->
+  <div class="modal-overlay hidden" id="publishModal">
+    <div class="modal-card" style="max-width:460px">
+      <div class="modal-head">
+        <h3 class="modal-title" id="publishModalTitle">نشر النموذج</h3>
+        <button class="icon-btn" onclick="App.closePublishModal()"><i class="fa fa-times"></i></button>
+      </div>
+      <p class="modal-desc" id="publishDesc">اختر المدة التي سيبقى فيها النموذج متاحاً عبر الرابط.</p>
+      <div class="dur-grid">
+        <label class="dur-item"><input type="radio" name="dur" value="1"/><span><strong>1</strong><small id="durDayLabel">يوم</small></span></label>
+        <label class="dur-item"><input type="radio" name="dur" value="7"/><span><strong>7</strong><small id="durDaysLabel">أيام</small></span></label>
+        <label class="dur-item"><input type="radio" name="dur" value="14"/><span><strong>14</strong><small>يوماً</small></span></label>
+        <label class="dur-item active"><input type="radio" name="dur" value="30" checked/><span><strong style="font-size:1rem">شهر</strong><small></small></span></label>
+        <label class="dur-item"><input type="radio" name="dur" value="60"/><span><strong style="font-size:.95rem">شهران</strong><small></small></span></label>
+        <label class="dur-item"><input type="radio" name="dur" value="90"/><span><strong>3</strong><small>أشهر</small></span></label>
+      </div>
+      <div class="custom-dur-row">
+        <label id="customDurLabel">مدة مخصصة (أيام)</label>
+        <input type="number" id="customDurInput" class="text-input" min="1" max="365" placeholder="مثال: 45" style="max-width:180px"/>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="App.closePublishModal()" id="btnCancelPublish">إلغاء</button>
+        <button class="btn btn-publish" id="btnDoPublish" onclick="App.publishForm()">
+          <i class="fa fa-upload"></i> <span id="btnDoPublishLabel">رفع ونشر</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success modal -->
+  <div class="modal-overlay hidden" id="successModal">
+    <div class="modal-card success-modal-card">
+      <div class="success-icon-wrap"><i class="fa fa-check-circle"></i></div>
+      <h3 id="successTitle">تم النشر بنجاح!</h3>
+      <p class="modal-desc" id="successDesc">شارك الرابط أدناه:</p>
+      <div class="link-copy-row">
+        <input type="text" id="publishedUrl" readonly class="text-input link-input" />
+        <button class="btn btn-outline copy-btn" onclick="App.copyLink()"><i class="fa fa-copy"></i></button>
+      </div>
+      <p class="expiry-note" id="expiryNote"></p>
+      <div class="modal-actions" style="justify-content:center">
+        <a id="openFormLink" href="#" target="_blank" class="btn btn-primary">
+          <i class="fa fa-external-link-alt"></i><span id="btnOpenFormLabel">فتح النموذج</span>
+        </a>
+        <button class="btn btn-ghost" onclick="App.closeSuccessModal()" id="btnDone">إنهاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview modal -->
+  <div class="modal-overlay hidden" id="previewModal">
+    <div class="modal-card preview-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="previewModalTitle">معاينة النموذج</h3>
+        <button class="icon-btn" onclick="App.closePreview()"><i class="fa fa-times"></i></button>
+      </div>
+      <div id="previewBody" class="preview-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/js/i18n2.js"></script>
+  <script src="/js/builder2.js"></script>
+</body>
+</html>
