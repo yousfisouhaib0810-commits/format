@@ -45,9 +45,24 @@ const pendingSchema = new mongoose.Schema({
 const PendingAuth = mongoose.model('PendingAuth', pendingSchema);
 
 // ── Connect MongoDB ───────────────────────────────────────────────────────────
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('✅ MongoDB connected'))
-  .catch(err => { console.error('❌ MongoDB:', err.message); process.exit(1); });
+function connectMongo() {
+  if (!process.env.MONGODB_URI) {
+    console.error('❌ MONGODB_URI is not set! Check your environment variables.');
+    return;
+  }
+  mongoose.connect(process.env.MONGODB_URI)
+    .then(() => console.log('✅ MongoDB connected'))
+    .catch(err => {
+      console.error('❌ MongoDB connection failed:', err.message);
+      console.log('🔄 Retrying in 10 seconds...');
+      setTimeout(connectMongo, 10000);
+    });
+}
+connectMongo();
+mongoose.connection.on('disconnected', () => {
+  console.warn('⚠️  MongoDB disconnected — retrying...');
+  setTimeout(connectMongo, 5000);
+});
 
 // ── Helper: extract Sheet ID ──────────────────────────────────────────────────
 function extractSheetId(url) {
@@ -95,8 +110,13 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '5mb' }));
 app.use(session({
   secret: process.env.SESSION_SECRET || 'formcraft_secret_change_me',
-  resave: false, saveUninitialized: false,
-  cookie: { secure: process.env.NODE_ENV === 'production', maxAge: 2 * 60 * 60 * 1000 },
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    maxAge: 2 * 60 * 60 * 1000
+  },
 }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -258,6 +278,13 @@ app.get('/f/:id', async (req, res) => {
       return res.sendFile(path.join(__dirname, 'public', 'expired.html'));
     res.sendFile(path.join(__dirname, 'public', 'viewer.html'));
   } catch (e) { res.sendFile(path.join(__dirname, 'public', 'expired.html')); }
+});
+
+// ── Health check (Render uses this) ──────────────────────────────────────────
+app.get('/health', (req, res) => {
+  const dbState = mongoose.connection.readyState;
+  // 0=disconnected, 1=connected, 2=connecting, 3=disconnecting
+  res.json({ status: 'ok', db: ['disconnected','connected','connecting','disconnecting'][dbState] || 'unknown' });
 });
 
 // ── Start ─────────────────────────────────────────────────────────────────────
